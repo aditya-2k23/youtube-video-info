@@ -1,4 +1,7 @@
 import re
+import requests
+from dotenv import load_dotenv
+import os
 
 def extract_video_id(video_input: str) -> str:
     """
@@ -27,3 +30,44 @@ def extract_video_id(video_input: str) -> str:
             return match.group(1)
 
     return ""
+
+
+load_dotenv()
+
+API_KEY = os.getenv("YOUTUBE_API_KEY")
+
+def fetch_video_details(video_id: str):
+    """
+    Fetch video metadata from YouTube Data API v3.
+    Returns dict if successful, None on error.
+    """
+
+    url = (
+        "https://www.googleapis.com/youtube/v3/videos"
+        "?part=snippet,statistics"
+        f"&id={video_id}"
+        f"&key={API_KEY}"
+    )
+
+    response = requests.get(url)
+
+    if response.status_code != 200:
+        return None
+
+    data = response.json()
+
+    if "items" not in data or len(data["items"]) == 0:
+        return None
+
+    item = data["items"][0]
+    snippet = item["snippet"]
+    stats = item.get("statistics", {})
+
+    return {
+        "title": snippet.get("title"),
+        "channel": snippet.get("channelTitle"),
+        "publish_date": snippet.get("publishedAt"),
+        "views": stats.get("viewCount", "N/A"),
+        "description": snippet.get("description"),
+        "tags": snippet.get("tags", []),
+    }
