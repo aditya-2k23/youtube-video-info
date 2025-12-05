@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>YouTube Video Info Fetcher</title>
+</head>
+
+<body>
+  <h1>YouTube Video Info Fetcher</h1>
+
+  <form method="POST">
+    <label for="video_input">Enter YouTube URL or Video ID:</label><br>
+    <input type="text" id="video_input" name="video_input" style="width: 400px;">
+    <button type="submit">Fetch Info</button>
+  </form>
+
+  {% if error %}
+  <p style="color: red;">{{ error }}</p>
+  {% endif %}
+
+  {% if video_info %}
+  <h2>Video Details</h2>
+  <p><strong>Title:</strong> {{ video_info.title }}</p>
+  <p><strong>Channel:</strong> {{ video_info.channel }}</p>
+  <p><strong>Publish Date:</strong> {{ video_info.publish_date }}</p>
+  <p><strong>Views:</strong> {{ video_info.views }}</p>
+  <p><strong>Description:</strong> {{ video_info.description }}</p>
+
+  {% if video_info.tags %}
+  <p><strong>Tags:</strong> {{ video_info.tags|join(", ") }}</p>
+  {% endif %}
+  {% endif %}
+</body>
+
+</html>
