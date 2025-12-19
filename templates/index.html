@@ -28,8 +28,9 @@
     {% if video_info %}
     <div class="video-details">
       {% if video_info.thumbnail %}
-      <div class="thumbnail-container">
+      <div class="thumbnail-container" onclick="playVideo(this, '{{ video_info.id }}')">
         <img src="{{ video_info.thumbnail }}" alt="Video Thumbnail">
+        <div class="play-button"></div>
       </div>
       {% endif %}
 
@@ -71,6 +72,13 @@
     </div>
     {% endif %}
   </div>
+
+  <script>
+    function playVideo(container, videoId) {
+      container.innerHTML = '<iframe src="https://www.youtube.com/embed/' + videoId + '?autoplay=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+      container.style.cursor = 'default';
+    }
+  </script>
 </body>
 
 </html>

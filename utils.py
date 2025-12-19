@@ -81,6 +81,7 @@ def fetch_video_details(video_id: str):
         views = "{:,}".format(int(views_raw))
 
     return {
+        "id": video_id,
         "title": snippet.get("title"),
         "channel": snippet.get("channelTitle"),
         "publish_date": publish_date,
