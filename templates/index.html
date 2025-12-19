@@ -1,36 +1,76 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>YouTube Video Info Fetcher</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
-  <h1>YouTube Metadata Viewer - Simple Web App</h1>
+  <div class="container">
+    <h1>YouTube Metadata Viewer</h1>
 
-  <form method="POST">
-    <label for="video_input">Enter YouTube URL or Video ID:</label><br>
-    <input type="text" id="video_input" name="video_input" style="width: 400px;">
-    <button type="submit">Fetch Info</button>
-  </form>
+    <form method="POST">
+      <label for="video_input">Enter YouTube URL or Video ID</label>
+      <input type="text" id="video_input" name="video_input" placeholder="e.g. https://www.youtube.com/watch?v=..."
+        required>
+      <button type="submit">Fetch Info</button>
+    </form>
 
-  {% if error %}
-  <p style="color: red;">{{ error }}</p>
-  {% endif %}
+    {% if error %}
+    <div class="error-message">
+      {{ error }}
+    </div>
+    {% endif %}
 
-  {% if video_info %}
-  <h2>Video Details</h2>
-  <p><strong>Title:</strong> {{ video_info.title }}</p>
-  <p><strong>Channel:</strong> {{ video_info.channel }}</p>
-  <p><strong>Publish Date:</strong> {{ video_info.publish_date }}</p>
-  <p><strong>Views:</strong> {{ video_info.views }}</p>
-  <p><strong>Description:</strong> {{ video_info.description }}</p>
+    {% if video_info %}
+    <div class="video-details">
+      {% if video_info.thumbnail %}
+      <div class="thumbnail-container">
+        <img src="{{ video_info.thumbnail }}" alt="Video Thumbnail">
+      </div>
+      {% endif %}
 
-  {% if video_info.tags %}
-  <p><strong>Tags:</strong> {{ video_info.tags|join(", ") }}</p>
-  {% endif %}
-  {% endif %}
+      <div class="detail-item">
+        <span class="detail-label">Title</span>
+        <div class="detail-value">{{ video_info.title }}</div>
+      </div>
+
+      <div class="detail-item">
+        <span class="detail-label">Channel</span>
+        <div class="detail-value">{{ video_info.channel }}</div>
+      </div>
+
+      <div class="detail-item">
+        <span class="detail-label">Publish Date</span>
+        <div class="detail-value">{{ video_info.publish_date }}</div>
+      </div>
+
+      <div class="detail-item">
+        <span class="detail-label">Views</span>
+        <div class="detail-value">{{ video_info.views }}</div>
+      </div>
+
+      <div class="detail-item">
+        <span class="detail-label">Description</span>
+        <div class="detail-value" style="white-space: pre-wrap;">{{ video_info.description }}</div>
+      </div>
+
+      {% if video_info.tags %}
+      <div class="detail-item">
+        <span class="detail-label">Tags</span>
+        <div class="tags">
+          {% for tag in video_info.tags %}
+          <span class="tag">{{ tag }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
 </body>
 
 </html>
