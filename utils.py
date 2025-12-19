@@ -1,5 +1,6 @@
 import re
 import requests
+from datetime import datetime
 from dotenv import load_dotenv
 import os
 
@@ -63,11 +64,30 @@ def fetch_video_details(video_id: str):
     snippet = item["snippet"]
     stats = item.get("statistics", {})
 
+    # Format Publish Date
+    publish_raw = snippet.get("publishedAt")
+    publish_date = publish_raw
+    if publish_raw:
+        try:
+            publish_dt = datetime.strptime(publish_raw, "%Y-%m-%dT%H:%M:%SZ")
+            publish_date = publish_dt.strftime("%B %d, %Y")
+        except ValueError:
+            pass
+
+    # Format Views
+    views_raw = stats.get("viewCount", "0")
+    views = views_raw
+    if views_raw.isdigit():
+        views = "{:,}".format(int(views_raw))
+
     return {
         "title": snippet.get("title"),
         "channel": snippet.get("channelTitle"),
-        "publish_date": snippet.get("publishedAt"),
-        "views": stats.get("viewCount", "N/A"),
+        "publish_date": publish_date,
+        "views": views,
         "description": snippet.get("description"),
         "tags": snippet.get("tags", []),
+        "thumbnail": snippet.get("thumbnails", {}).get("maxres", {}).get("url") or 
+                     snippet.get("thumbnails", {}).get("high", {}).get("url") or 
+                     snippet.get("thumbnails", {}).get("medium", {}).get("url")
     }
