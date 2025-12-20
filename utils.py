@@ -92,3 +92,44 @@ def fetch_video_details(video_id: str):
                      snippet.get("thumbnails", {}).get("high", {}).get("url") or 
                      snippet.get("thumbnails", {}).get("medium", {}).get("url")
     }
+
+def search_videos(query: str):
+    """
+    Search for videos on YouTube by keyword.
+    Returns: list of dicts (id, title, channel, thumbnail, description) or None
+    """
+    if not query:
+        return []
+
+    url = (
+        "https://www.googleapis.com/youtube/v3/search"
+        "?part=snippet"
+        f"&q={query}"
+        "&type=video"
+        "&maxResults=12"
+        f"&key={API_KEY}"
+    )
+    
+    response = requests.get(url)
+    if response.status_code != 200:
+        return None
+        
+    data = response.json()
+    if "items" not in data:
+        return []
+        
+    results = []
+    for item in data["items"]:
+        snippet = item["snippet"]
+        # id is a dict for search results: {"kind": "youtube#video", "videoId": "..."}
+        if "videoId" in item["id"]:
+            video_id = item["id"]["videoId"]
+            results.append({
+                "id": video_id,
+                "title": snippet.get("title"),
+                "channel": snippet.get("channelTitle"),
+                "description": snippet.get("description"),
+                "thumbnail": snippet.get("thumbnails", {}).get("high", {}).get("url") or
+                             snippet.get("thumbnails", {}).get("medium", {}).get("url")
+            })
+    return results

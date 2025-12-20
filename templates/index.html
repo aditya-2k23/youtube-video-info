@@ -9,16 +9,25 @@
 </head>
 
 <body>
-  <div class="container">
-    <h1>YouTube Metadata Viewer</h1>
 
-    <form method="POST">
-      <label for="video_input">Enter YouTube URL or Video ID</label>
-      <input type="text" id="video_input" name="video_input" placeholder="e.g. https://www.youtube.com/watch?v=..."
-        required>
-      <button type="submit">Fetch Info</button>
+  <!-- Header -->
+  <header>
+    <form class="search-bar-container" method="POST">
+      <input type="text" id="video_input" name="video_input" placeholder="Search" required>
+      <button type="submit" class="search-btn">
+        <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" focusable="false"
+          style="pointer-events: none; display: block; width: 24px; height: 24px; fill: white;">
+          <g>
+            <path
+              d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z">
+            </path>
+          </g>
+        </svg>
+      </button>
     </form>
+  </header>
 
+  <div class="main-content">
     {% if error %}
     <div class="error-message">
       {{ error }}
@@ -26,7 +35,8 @@
     {% endif %}
 
     {% if video_info %}
-    <div class="video-details">
+    <!-- Video Player -->
+    <div class="video-section">
       {% if video_info.thumbnail %}
       <div class="thumbnail-container" onclick="playVideo(this, '{{ video_info.id }}')">
         <img src="{{ video_info.thumbnail }}" alt="Video Thumbnail">
@@ -34,49 +44,116 @@
       </div>
       {% endif %}
 
-      <div class="detail-item">
-        <span class="detail-label">Title</span>
-        <div class="detail-value">{{ video_info.title }}</div>
-      </div>
+      <div class="video-info">
 
-      <div class="detail-item">
-        <span class="detail-label">Channel</span>
-        <div class="detail-value">{{ video_info.channel }}</div>
-      </div>
+        <!-- Title -->
+        <h1 class="video-title">{{ video_info.title }}</h1>
 
-      <div class="detail-item">
-        <span class="detail-label">Publish Date</span>
-        <div class="detail-value">{{ video_info.publish_date }}</div>
-      </div>
+        <!-- Channel & Actions -->
+        <div class="channel-actions-row">
+          <div class="channel-info">
+            <div class="channel-avatar-placeholder">
+              {{ video_info.channel[0] }}
+            </div>
+            <div class="channel-text">
+              <div class="channel-name">{{ video_info.channel }}</div>
+              <!-- Sub count could go here if available -->
+            </div>
+            <button class="subscribe-btn">Subscribe</button>
+          </div>
 
-      <div class="detail-item">
-        <span class="detail-label">Views</span>
-        <div class="detail-value">{{ video_info.views }}</div>
-      </div>
-
-      <div class="detail-item">
-        <span class="detail-label">Description</span>
-        <div class="detail-value" style="white-space: pre-wrap;">{{ video_info.description }}</div>
-      </div>
-
-      {% if video_info.tags %}
-      <div class="detail-item">
-        <span class="detail-label">Tags</span>
-        <div class="tags">
-          {% for tag in video_info.tags %}
-          <span class="tag">{{ tag }}</span>
-          {% endfor %}
+          <div class="action-buttons">
+            <button class="pill-btn">
+              <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" focusable="false"
+                style="pointer-events: none; display: block; width: 24px; height: 24px; fill: currentColor;">
+                <g>
+                  <path
+                    d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1.91l-.01-.01L23 10z">
+                  </path>
+                </g>
+              </svg>
+              Like
+            </button>
+            <button class="pill-btn">Share</button>
+            <button class="pill-btn">...</button>
+          </div>
         </div>
+
+        <!-- Description Box -->
+        <div class="description-box">
+          <div class="stats-row">
+            <span>{{ video_info.views }} views</span> &nbsp;•&nbsp; <span>{{ video_info.publish_date }}</span>
+          </div>
+
+          <div class="tags">
+            {% if video_info.tags %}
+            {% for tag in video_info.tags[:5] %}
+            <span class="tag">#{{ tag }}</span>
+            {% endfor %}
+            {% endif %}
+          </div>
+
+          <br>
+          <div class="description-content">{{ video_info.description }}</div>
+        </div>
+
       </div>
-      {% endif %}
+    </div>
+    {% elif search_results %}
+    <!-- Search Results -->
+    <div class="search-results-grid">
+      {% for video in search_results %}
+      <a href="/?video_input={{ video.id }}" class="video-card-link">
+        <div class="video-card">
+          <img src="{{ video.thumbnail }}" alt="Thumbnail" class="video-card-thumbnail">
+          <div class="video-card-info">
+            <div class="video-card-details">
+              <h3 class="video-card-title">{{ video.title }}</h3>
+              <p class="video-card-channel">{{ video.channel }}</p>
+              <p class="video-card-desc">{{ video.description }}</p>
+            </div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
     </div>
     {% endif %}
   </div>
 
+  <script src="https://www.youtube.com/iframe_api"></script>
   <script>
     function playVideo(container, videoId) {
-      container.innerHTML = '<iframe src="https://www.youtube.com/embed/' + videoId + '?autoplay=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+      // Check if API is available
+      if (typeof YT === 'undefined' || typeof YT.Player === 'undefined') {
+        // Fallback to direct iframe if API is not loaded
+        const origin = window.location.origin;
+        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&origin=${origin}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+        container.style.cursor = 'default';
+        return;
+      }
+
+      // Clear existing content (thumbnail)
+      container.innerHTML = '';
+      const playerDiv = document.createElement('div');
+      container.appendChild(playerDiv);
+
+      new YT.Player(playerDiv, {
+        height: '100%',
+        width: '100%',
+        videoId: videoId,
+        playerVars: {
+          'autoplay': 1,
+          'origin': window.location.origin
+        },
+        events: {
+          'onReady': function (event) {
+            event.target.setVolume(50);
+          }
+        }
+      });
+
       container.style.cursor = 'default';
+      container.removeAttribute('onclick');
     }
   </script>
 </body>
