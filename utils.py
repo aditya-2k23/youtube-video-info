@@ -107,7 +107,7 @@ def search_videos(query: str):
         "?part=snippet"
         f"&q={query}"
         "&type=video"
-        "&maxResults=12"
+        "&maxResults=20"  # Fetch more to account for filtering
         f"&key={API_KEY}"
     )
     
