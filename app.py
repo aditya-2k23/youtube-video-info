@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, jsonify
-from utils import extract_video_id, fetch_video_details, search_videos, get_search_suggestions
+from utils import extract_video_id, fetch_video_details, search_videos, get_search_suggestions, fetch_trending_videos
 
 app = Flask(__name__)
 
@@ -7,6 +7,7 @@ app = Flask(__name__)
 def index():
     video_info = None
     search_results = None
+    home_videos = None
     error = None
 
     video_input = request.form.get("video_input") or request.args.get("video_input")
@@ -23,8 +24,11 @@ def index():
           search_results = search_videos(video_input)
           if not search_results:
              error = "No videos found for your query."
+    else:
+        # Load trending videos on home page when no search query
+        home_videos = fetch_trending_videos(max_results=9)
 
-    return render_template("index.html", video_info=video_info, search_results=search_results, error=error)
+    return render_template("index.html", video_info=video_info, search_results=search_results, home_videos=home_videos, error=error)
 
 
 @app.route("/api/suggestions")

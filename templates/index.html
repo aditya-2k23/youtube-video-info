@@ -42,6 +42,15 @@
     </form>
   </header>
 
+  <!-- Notice about restrictions -->
+  <div style="max-width: 1200px; margin: 0 auto; padding: 12px 20px;">
+    <div
+      style="background: rgba(255, 193, 7, 0.1); border-left: 3px solid #ffc107; padding: 10px 15px; border-radius: 4px; font-size: 13px; color: #f0f0f0;">
+      <strong>ℹ️ Note:</strong> Some music videos and copyrighted content may not be playable due to YouTube
+      restrictions.
+    </div>
+  </div>
+
   <div class="main-content">
     {% if error %}
     <div class="error-message">
@@ -132,8 +141,29 @@
       </a>
       {% endfor %}
     </div>
+    {% elif home_videos %}
+    <!-- Trending Videos on Home Page -->
+    <div style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+      <h2 style="color: white; font-size: 24px; margin-bottom: 20px; font-weight: 600;">Trending Now</h2>
+      <div class="search-results-grid">
+        {% for video in home_videos %}
+        <a href="/?video_input={{ video.id }}" class="video-card-link">
+          <div class="video-card">
+            <img src="{{ video.thumbnail }}" alt="Thumbnail" class="video-card-thumbnail">
+            <div class="video-card-info">
+              <div class="video-card-details">
+                <h3 class="video-card-title">{{ video.title }}</h3>
+                <p class="video-card-channel">{{ video.channel }}</p>
+                <p class="video-card-desc">{{ video.description }}</p>
+              </div>
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
     {% else %}
-    <!-- Welcome Screen -->
+    <!-- Welcome Screen (fallback) -->
     <div class="welcome-screen">
       <div class="welcome-icon">
         <svg viewBox="0 0 90 60" preserveAspectRatio="xMidYMid meet">
