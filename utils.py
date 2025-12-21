@@ -96,6 +96,7 @@ def fetch_video_details(video_id: str):
 def search_videos(query: str):
     """
     Search for videos on YouTube by keyword.
+    Filters out non-embeddable videos and Shorts.
     Returns: list of dicts (id, title, channel, thumbnail, description) or None
     """
     if not query:
@@ -124,14 +125,22 @@ def search_videos(query: str):
         # id is a dict for search results: {"kind": "youtube#video", "videoId": "..."}
         if "videoId" in item["id"]:
             video_id = item["id"]["videoId"]
-            results.append({
-                "id": video_id,
-                "title": snippet.get("title"),
-                "channel": snippet.get("channelTitle"),
-                "description": snippet.get("description"),
-                "thumbnail": snippet.get("thumbnails", {}).get("high", {}).get("url") or
-                             snippet.get("thumbnails", {}).get("medium", {}).get("url")
-            })
+            
+            # Filter out Shorts and non-embeddable videos
+            if not is_short(video_id) and check_embeddable(video_id):
+                results.append({
+                    "id": video_id,
+                    "title": snippet.get("title"),
+                    "channel": snippet.get("channelTitle"),
+                    "description": snippet.get("description"),
+                    "thumbnail": snippet.get("thumbnails", {}).get("high", {}).get("url") or
+                                 snippet.get("thumbnails", {}).get("medium", {}).get("url")
+                })
+            
+            # Stop once we have 12 embeddable, non-short videos
+            if len(results) >= 12:
+                break
+    
     return results
 
 
