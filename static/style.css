@@ -38,19 +38,53 @@ body {
 header {
   width: 100%;
   background-color: var(--bg-color);
-  padding: 16px 24px;
+  padding: 12px 24px;
   position: sticky;
   top: 0;
   z-index: 100;
   border-bottom: 1px solid var(--border-color);
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
 }
 
+/* Logo & Brand */
+.logo-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.logo-icon {
+  width: 40px;
+  height: 28px;
+}
+
+.brand-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+}
+
+.brand-name:hover {
+  opacity: 0.9;
+}
+
+/* Search Form */
 .search-bar-container {
   display: flex;
   width: 100%;
   max-width: 600px;
+  margin: 0 auto;
+}
+
+.search-wrapper {
+  position: relative;
+  flex: 1;
 }
 
 input[type="text"] {
@@ -139,6 +173,35 @@ input[type="text"]:focus {
   display: flex;
   justify-content: center;
   flex-direction: column;
+}
+
+/* Welcome Screen */
+.welcome-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 80px 24px;
+  gap: 16px;
+}
+
+.welcome-icon svg {
+  width: 120px;
+  height: 80px;
+  opacity: 0.9;
+}
+
+.welcome-screen h2 {
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-top: 16px;
+}
+
+.welcome-screen p {
+  font-size: 16px;
+  color: var(--text-secondary);
 }
 
 .error-message {

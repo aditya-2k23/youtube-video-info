@@ -12,8 +12,21 @@
 
   <!-- Header -->
   <header>
-    <form class="search-bar-container" method="POST">
-      <input type="text" id="video_input" name="video_input" placeholder="Search" required>
+    <!-- Logo & Brand -->
+    <a href="/" class="logo-brand">
+      <svg class="logo-icon" viewBox="0 0 90 60" preserveAspectRatio="xMidYMid meet">
+        <rect x="0" y="0" width="90" height="60" rx="15" ry="15" fill="#FF0000" />
+        <polygon points="35,15 35,45 60,30" fill="white" />
+      </svg>
+      <span class="brand-name">PremiumTube</span>
+    </a>
+
+    <!-- Search Form -->
+    <form class="search-bar-container" method="POST" autocomplete="off">
+      <div class="search-wrapper">
+        <input type="text" id="video_input" name="video_input" placeholder="Search or paste YouTube URL" required>
+        <div id="suggestions-dropdown" class="suggestions-dropdown"></div>
+      </div>
       <button type="submit" class="search-btn">
         <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" focusable="false"
           style="pointer-events: none; display: block; width: 24px; height: 24px; fill: white;">
@@ -117,45 +130,25 @@
       </a>
       {% endfor %}
     </div>
+    {% else %}
+    <!-- Welcome Screen -->
+    <div class="welcome-screen">
+      <div class="welcome-icon">
+        <svg viewBox="0 0 90 60" preserveAspectRatio="xMidYMid meet">
+          <rect x="0" y="0" width="90" height="60" rx="15" ry="15" fill="#FF0000" />
+          <polygon points="35,15 35,45 60,30" fill="white" />
+        </svg>
+      </div>
+      <h2>Watch YouTube Without Ads</h2>
+      <p>Paste a YouTube link or search for videos to get started</p>
+    </div>
     {% endif %}
   </div>
 
   <script src="https://www.youtube.com/iframe_api"></script>
-  <script>
-    function playVideo(container, videoId) {
-      // Check if API is available
-      if (typeof YT === 'undefined' || typeof YT.Player === 'undefined') {
-        // Fallback to direct iframe if API is not loaded
-        const origin = window.location.origin;
-        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&origin=${origin}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
-        container.style.cursor = 'default';
-        return;
-      }
-
-      // Clear existing content (thumbnail)
-      container.innerHTML = '';
-      const playerDiv = document.createElement('div');
-      container.appendChild(playerDiv);
-
-      new YT.Player(playerDiv, {
-        height: '100%',
-        width: '100%',
-        videoId: videoId,
-        playerVars: {
-          'autoplay': 1,
-          'origin': window.location.origin
-        },
-        events: {
-          'onReady': function (event) {
-            event.target.setVolume(50);
-          }
-        }
-      });
-
-      container.style.cursor = 'default';
-      container.removeAttribute('onclick');
-    }
-  </script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
+
+
 
 </html>
