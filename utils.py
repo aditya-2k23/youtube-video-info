@@ -133,3 +133,47 @@ def search_videos(query: str):
                              snippet.get("thumbnails", {}).get("medium", {}).get("url")
             })
     return results
+
+
+def get_search_suggestions(query: str) -> list:
+    """
+    Get YouTube search suggestions using Google's public suggestion API.
+    This doesn't require an API key.
+    Returns: list of suggestion strings
+    """
+    if not query:
+        return []
+    
+    url = (
+        "https://suggestqueries.google.com/complete/search"
+        "?client=youtube"
+        "&ds=yt"
+        f"&q={query}"
+    )
+    
+    try:
+        response = requests.get(url, headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+        })
+        
+        if response.status_code != 200:
+            return []
+        
+        # Response is JSONP, need to extract JSON
+        text = response.text
+        # Format: window.google.ac.h(["query",[["suggestion1",...],["suggestion2",...],...]])
+        # Extract the array part
+        start = text.find("(") + 1
+        end = text.rfind(")")
+        if start > 0 and end > start:
+            import json
+            data = json.loads(text[start:end])
+            # data[1] contains the suggestions array
+            if len(data) > 1 and isinstance(data[1], list):
+                suggestions = [item[0] for item in data[1] if isinstance(item, list) and len(item) > 0]
+                return suggestions[:10]  # Limit to 10 suggestions
+    except Exception as e:
+        print(f"Error fetching suggestions: {e}")
+    
+    return []
+

@@ -1,5 +1,5 @@
-from flask import Flask, render_template, request
-from utils import extract_video_id, fetch_video_details, search_videos
+from flask import Flask, render_template, request, jsonify
+from utils import extract_video_id, fetch_video_details, search_videos, get_search_suggestions
 
 app = Flask(__name__)
 
@@ -27,5 +27,17 @@ def index():
     return render_template("index.html", video_info=video_info, search_results=search_results, error=error)
 
 
+@app.route("/api/suggestions")
+def suggestions():
+    """Return YouTube search suggestions for autocomplete."""
+    query = request.args.get("q", "").strip()
+    if not query:
+        return jsonify([])
+    
+    suggestions = get_search_suggestions(query)
+    return jsonify(suggestions)
+
+
 if __name__ == "__main__":
     app.run(debug=True)
+
