@@ -126,8 +126,8 @@ def search_videos(query: str):
         if "videoId" in item["id"]:
             video_id = item["id"]["videoId"]
             
-            # Filter out Shorts and non-embeddable videos
-            if not is_short(video_id) and check_embeddable(video_id):
+            # Filter out Shorts, music videos, and non-embeddable videos
+            if not is_short(video_id) and not is_music_video(video_id) and check_embeddable(video_id):
                 results.append({
                     "id": video_id,
                     "title": snippet.get("title"),
@@ -222,13 +222,13 @@ def check_embeddable(video_id: str) -> bool:
 
 def is_short(video_id: str) -> bool:
     """
-    Check if a video is a YouTube Short by checking its duration.
-    Shorts are typically 60 seconds or less.
+    Check if a video is a YouTube Short by checking its title and description
+    for shorts-related keywords and hashtags.
     Returns: True if it's a Short, False otherwise
     """
     url = (
         "https://www.googleapis.com/youtube/v3/videos"
-        "?part=contentDetails"
+        "?part=snippet,contentDetails"
         f"&id={video_id}"
         f"&key={API_KEY}"
     )
@@ -243,21 +243,39 @@ def is_short(video_id: str) -> bool:
             return True
         
         item = data["items"][0]
+        snippet = item.get("snippet", {})
         content_details = item.get("contentDetails", {})
-        duration_iso = content_details.get("duration", "")
         
-        # Parse ISO 8601 duration format (e.g., "PT1M30S" = 1 minute 30 seconds)
-        # Shorts are typically <= 60 seconds
-        import re
-        # Extract minutes and seconds
-        match = re.match(r'PT(?:(\d+)M)?(?:(\d+)S)?', duration_iso)
+        title = snippet.get("title", "").lower()
+        description = snippet.get("description", "").lower()
+        
+        # Keywords and hashtags that indicate a Short
+        shorts_keywords = [
+            "#shorts", "#short", "#ytshorts", "#youtubeshorts",
+            "#reels", "#reel", "#tiktokviral", "#tiktok",
+            "#viral", "#viralshorts", "#trending",
+            "yt shorts", "youtube shorts", "short video",
+            "#shortvideo", "#shortsvideo", "#shortsfeed",
+            "#shortsyoutube", "#shortsviral"
+        ]
+        
+        # Check title and description for shorts keywords
+        for keyword in shorts_keywords:
+            if keyword in title or keyword in description:
+                return True
+        
+        # Also check duration as a backup - Shorts are typically <= 60 seconds
+        duration_iso = content_details.get("duration", "")
+        match = re.match(r'PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?', duration_iso)
         if match:
-            minutes = int(match.group(1)) if match.group(1) else 0
-            seconds = int(match.group(2)) if match.group(2) else 0
-            total_seconds = minutes * 60 + seconds
+            hours = int(match.group(1)) if match.group(1) else 0
+            minutes = int(match.group(2)) if match.group(2) else 0
+            seconds = int(match.group(3)) if match.group(3) else 0
+            total_seconds = hours * 3600 + minutes * 60 + seconds
             
             # Consider videos 60 seconds or less as Shorts
-            return total_seconds <= 60
+            if total_seconds <= 60:
+                return True
         
         return False
     except Exception as e:
@@ -265,87 +283,61 @@ def is_short(video_id: str) -> bool:
         return True  # If error, assume it's a short to filter it out
 
 
-# ============ TRENDING VIDEOS ============
-
-def fetch_trending_videos(max_results=9):
+def is_music_video(video_id: str) -> bool:
     """
-    Fetch trending/popular videos that are embeddable and not Shorts.
-    Uses caching to reduce API quota usage.
-    Returns: list of video dicts
+    Check if a video is a music video by checking its category.
+    Music videos are in category ID 10 (Music).
+    YouTube API v3 restricts music videos from being played.
+    Returns: True if it's a Music video, False otherwise
     """
-    # Check cache first
-    cached = get_cached_trending()
-    if cached:
-        print("Using cached trending videos")
-        return cached[:max_results]
+    url = (
+        "https://www.googleapis.com/youtube/v3/videos"
+        "?part=snippet"
+        f"&id={video_id}"
+        f"&key={API_KEY}"
+    )
     
-    print("Fetching fresh trending videos from API")
-    
-    # Use popular search queries to get trending content
-    trending_queries = [
-        "trending today",
-        "popular videos",
-        "viral videos"
-    ]
-    
-    all_videos = []
-    videos_needed = max_results * 2  # Fetch more to account for filtering
-    
-    for query in trending_queries:
-        if len(all_videos) >= videos_needed:
-            break
-            
-        url = (
-            "https://www.googleapis.com/youtube/v3/search"
-            "?part=snippet"
-            f"&q={query}"
-            "&type=video"
-            f"&maxResults={videos_needed // len(trending_queries) + 5}"
-            "&order=viewCount"
-            f"&key={API_KEY}"
-        )
+    try:
+        response = requests.get(url)
+        if response.status_code != 200:
+            return True  # If we can't check, assume it's music to filter it out
         
-        try:
-            response = requests.get(url)
-            if response.status_code != 200:
-                continue
-            
-            data = response.json()
-            if "items" not in data:
-                continue
-            
-            for item in data["items"]:
-                snippet = item["snippet"]
-                if "videoId" in item["id"]:
-                    video_id = item["id"]["videoId"]
-                    
-                    # Filter out Shorts and non-embeddable videos
-                    if not is_short(video_id) and check_embeddable(video_id):
-                        all_videos.append({
-                            "id": video_id,
-                            "title": snippet.get("title"),
-                            "channel": snippet.get("channelTitle"),
-                            "description": snippet.get("description"),
-                            "thumbnail": snippet.get("thumbnails", {}).get("high", {}).get("url") or
-                                       snippet.get("thumbnails", {}).get("medium", {}).get("url")
-                        })
-                        
-                        if len(all_videos) >= videos_needed:
-                            break
-        except Exception as e:
-            print(f"Error fetching trending videos for query '{query}': {e}")
-    
-    # Get unique videos (by id)
-    seen_ids = set()
-    unique_videos = []
-    for video in all_videos:
-        if video["id"] not in seen_ids:
-            seen_ids.add(video["id"])
-            unique_videos.append(video)
-    
-    # Cache the results
-    if unique_videos:
-        cache_trending(unique_videos)
-    
-    return unique_videos[:max_results]
+        data = response.json()
+        if "items" not in data or len(data["items"]) == 0:
+            return True
+        
+        item = data["items"][0]
+        snippet = item.get("snippet", {})
+        category_id = snippet.get("categoryId", "")
+        
+        # Category 10 = Music
+        # Also check title for common music-related keywords
+        title = snippet.get("title", "").lower()
+        channel = snippet.get("channelTitle", "").lower()
+        
+        # Check if it's in Music category
+        if category_id == "10":
+            return True
+        
+        # Check for common music-related keywords in title
+        music_keywords = [
+            "official music video", "official video", "music video",
+            "lyric video", "lyrics", "audio", "official audio",
+            "mv", "m/v", "(official)", "[official]"
+        ]
+        
+        for keyword in music_keywords:
+            if keyword in title:
+                return True
+        
+        # Check for music-related channel names
+        music_channels = ["vevo", "music", "records", "entertainment"]
+        for keyword in music_channels:
+            if keyword in channel:
+                return True
+        
+        return False
+    except Exception as e:
+        print(f"Error checking if video {video_id} is a music video: {e}")
+        return True  # If error, assume it's music to filter it out
 
