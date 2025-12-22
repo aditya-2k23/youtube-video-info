@@ -68,17 +68,17 @@ Open your browser and navigate to `http://127.0.0.1:5000`.
 
 ### Home Page (Trending Grid)
 
-![Home Page Placeholder](https://via.placeholder.com/800x400?text=Home+Page+with+Trending+3x3+Grid)
+![Home Page Placeholder](./screenshots/home.png)
 _The home page displays a curated list of trending videos in a responsive 3x3 grid._
 
 ### Search & Suggestions
 
-![Search Placeholder](https://via.placeholder.com/800x400?text=Search+Results+with+Autocomplete)
+![Search Placeholder](./screenshots/search.png)
 _Real-time search suggestions help users find content faster._
 
 ### Video Details View
 
-![Video Details Placeholder](https://via.placeholder.com/800x400?text=Detailed+Metadata+View)
+![Video Details Placeholder](./screenshots/video.png)
 _Detailed view showing the embedded player and comprehensive metadata._
 
 ## 🚀 Challenges Overcome

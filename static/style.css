@@ -62,7 +62,7 @@ header::after {
   gap: 8px;
   text-decoration: none;
   flex-shrink: 0;
-  width: 120px;
+  min-width: 140px;
 }
 
 .logo-icon {
@@ -316,6 +316,8 @@ input[type="text"]:focus {
 /* Video Player */
 .video-section {
   width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
 }
 
 .thumbnail-container {
