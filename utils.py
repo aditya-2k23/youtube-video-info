@@ -187,59 +187,6 @@ def get_search_suggestions(query: str) -> list:
     return []
 
 
-# ============ CACHING FUNCTIONS ============
-
-CACHE_FILE = "trending_cache.json"
-CACHE_TTL = 3600  # 1 hour in seconds
-
-def get_cached_trending():
-    """
-    Get cached trending videos if cache is still valid (< 1 hour old).
-    Returns: list of video dicts or None if cache is invalid/missing
-    """
-    import json
-    from pathlib import Path
-    import time
-    
-    cache_path = Path(CACHE_FILE)
-    if not cache_path.exists():
-        return None
-    
-    try:
-        with open(cache_path, 'r', encoding='utf-8') as f:
-            cache_data = json.load(f)
-        
-        timestamp = cache_data.get('timestamp', 0)
-        current_time = time.time()
-        
-        # Check if cache is still valid
-        if current_time - timestamp < CACHE_TTL:
-            return cache_data.get('videos', [])
-    except Exception as e:
-        print(f"Error reading cache: {e}")
-    
-    return None
-
-
-def cache_trending(videos):
-    """
-    Cache trending videos with current timestamp.
-    """
-    import json
-    import time
-    
-    cache_data = {
-        'timestamp': time.time(),
-        'videos': videos
-    }
-    
-    try:
-        with open(CACHE_FILE, 'w', encoding='utf-8') as f:
-            json.dump(cache_data, f, indent=2)
-    except Exception as e:
-        print(f"Error writing cache: {e}")
-
-
 # ============ EMBEDDABILITY CHECK ============
 
 def check_embeddable(video_id: str) -> bool:
