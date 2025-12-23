@@ -91,9 +91,13 @@ YouTube Shorts often disrupt the layout of embedded players designed for horizon
 
 Many videos on YouTube have embedding disabled by the uploader. To prevent broken players, the application performs a status check on every video before displaying it, ensuring only embeddable content reaches the UI.
 
-### 3. Git Merge Conflicts
+### 3. Merge Conflicts
 
-I got several merge conflicts and this helped in mastering `git merge` and manual conflict resolution in VS Code.
+Got some merge conflicts while merging different feature branches, resolved them and got hands on practice in handling **merge conflicts** via merge conflict editor in vs-code.
+
+### 4. Maintaining a Clean Commit History
+
+I had to use `git rebase` in order to integrate changes from one branch onto another by moving commits, creating a linear history without merge commits.
 
 ## 💻 Commands Used
 
@@ -136,6 +140,14 @@ git merge feature-branch
 # Resolve merge conflicts
 git add <resolved-file>
 git commit
+
+# Stashing
+git stash
+git stash pop
+
+# Rebasing
+git checkout <feature-branch>
+git rebase -i main
 
 # View commit history
 git log
